@@ -63,31 +63,83 @@ test.describe('gameplay', () => {
     const canvas = page.locator('#game-canvas');
     let box = await canvas.boundingBox();
     const worldWidth = await page.evaluate(() => window.__COSMIC_ARKANOID__.game.renderer.width);
-    const moveToWorldX = async (worldX) => {
-      await page.mouse.move(box.x + (worldX / worldWidth) * box.width, box.y + box.height * 0.7);
-      // A few frames are more than enough for an absolute, unsmoothed follow.
-      await page.waitForTimeout(80);
-      const x = await page.evaluate(() => window.__COSMIC_ARKANOID__.game.paddle.x);
-      // Mouse events are reported in integer CSS pixels, so sub-world-unit
-      // rounding is expected and still far better than the old smoothing.
-      expect(Math.abs(x - worldX)).toBeLessThan(2);
+    const cy = () => box.y + box.height * 0.7;
+    let cursorX = box.x + box.width * 0.5;
+
+    const resetBaseline = async () => {
+      await page.evaluate(({ cx }) => {
+        const game = window.__COSMIC_ARKANOID__.game;
+        game.paddle.x = 480;
+        game.input.pointerActive = true;
+        game.input.lastClientX = cx;
+        game.input.pointerDeltaX = 0;
+        game.input.pointerDelta = 0;
+        game.input.mouseDeltaX = 0;
+        game.input.mouseDelta = 0;
+        game.input.deltaX = 0;
+      }, { cx: cursorX });
     };
 
-    // Fast full-width cursor jumps must land exactly, without trailing behind.
-    await moveToWorldX(120);
-    await moveToWorldX(840);
-    await moveToWorldX(100);
-    await moveToWorldX(800);
+    const moveByWorld = async (dxWorld) => {
+      const currentX = await page.evaluate(() => window.__COSMIC_ARKANOID__.game.paddle.x);
+      const targetX = currentX + dxWorld;
+      const dxCss = (dxWorld / worldWidth) * box.width;
+      cursorX += dxCss;
+      await page.mouse.move(cursorX, cy());
+      await page.waitForTimeout(80);
+      const x = await page.evaluate(() => window.__COSMIC_ARKANOID__.game.paddle.x);
+      expect(Math.abs(x - targetX)).toBeLessThan(2);
+      return x;
+    };
+
+    await page.mouse.move(cursorX, cy());
+    await page.waitForTimeout(80);
+    await resetBaseline();
+
+    // Relative movement: the paddle follows horizontal mouse deltas.
+    await moveByWorld(120 - 480);
+    await moveByWorld(840 - (await page.evaluate(() => window.__COSMIC_ARKANOID__.game.paddle.x)));
+    await moveByWorld(100 - (await page.evaluate(() => window.__COSMIC_ARKANOID__.game.paddle.x)));
+    await moveByWorld(800 - (await page.evaluate(() => window.__COSMIC_ARKANOID__.game.paddle.x)));
 
     // The cursor may leave the playfield: the paddle must clamp at the border.
-    await page.mouse.move(box.x + 1, box.y + box.height * 0.7);
+    cursorX = box.x + box.width * 0.5;
+    await page.mouse.move(cursorX, cy());
+    await page.waitForTimeout(80);
+    await page.evaluate(({ cx }) => {
+      const game = window.__COSMIC_ARKANOID__.game;
+      game.paddle.x = 480;
+      game.input.pointerActive = true;
+      game.input.lastClientX = cx;
+      game.input.pointerDeltaX = 0;
+      game.input.pointerDelta = 0;
+      game.input.mouseDeltaX = 0;
+      game.input.mouseDelta = 0;
+      game.input.deltaX = 0;
+    }, { cx: cursorX });
+    await page.mouse.move(box.x - 200, cy());
     await page.waitForTimeout(80);
     let edge = await page.evaluate(() => {
       const paddle = window.__COSMIC_ARKANOID__.game.paddle;
       return { left: paddle.left, right: paddle.right };
     });
     expect(edge.left).toBeGreaterThanOrEqual(6);
-    await page.mouse.move(box.x + box.width - 1, box.y + box.height * 0.7);
+
+    cursorX = box.x + box.width * 0.5;
+    await page.mouse.move(cursorX, cy());
+    await page.waitForTimeout(80);
+    await page.evaluate(({ cx }) => {
+      const game = window.__COSMIC_ARKANOID__.game;
+      game.paddle.x = 480;
+      game.input.pointerActive = true;
+      game.input.lastClientX = cx;
+      game.input.pointerDeltaX = 0;
+      game.input.pointerDelta = 0;
+      game.input.mouseDeltaX = 0;
+      game.input.mouseDelta = 0;
+      game.input.deltaX = 0;
+    }, { cx: cursorX });
+    await page.mouse.move(box.x + box.width + 200, cy());
     await page.waitForTimeout(80);
     edge = await page.evaluate(() => {
       const paddle = window.__COSMIC_ARKANOID__.game.paddle;
@@ -96,7 +148,21 @@ test.describe('gameplay', () => {
     expect(edge.right).toBeLessThanOrEqual(worldWidth - 6);
 
     // Keyboard stops immediately on release: no inertia or residual movement.
-    await moveToWorldX(480);
+    cursorX = box.x + box.width * 0.5;
+    await page.mouse.move(cursorX, cy());
+    await page.waitForTimeout(80);
+    await page.evaluate(({ cx }) => {
+      const game = window.__COSMIC_ARKANOID__.game;
+      game.paddle.x = 480;
+      game.input.pointerActive = true;
+      game.input.lastClientX = cx;
+      game.input.pointerDeltaX = 0;
+      game.input.pointerDelta = 0;
+      game.input.mouseDeltaX = 0;
+      game.input.mouseDelta = 0;
+      game.input.deltaX = 0;
+    }, { cx: cursorX });
+    await moveByWorld(480 - (await page.evaluate(() => window.__COSMIC_ARKANOID__.game.paddle.x)));
     await page.keyboard.down('ArrowLeft');
     await page.waitForTimeout(120);
     await page.keyboard.up('ArrowLeft');
@@ -106,8 +172,8 @@ test.describe('gameplay', () => {
     expect(Math.abs(afterRelease - releasedAt)).toBeLessThan(2);
 
     // Re-engage the mouse after the keyboard test: a real pointermove is needed.
-    await moveToWorldX(520);
-    await moveToWorldX(480);
+    await moveByWorld(520 - (await page.evaluate(() => window.__COSMIC_ARKANOID__.game.paddle.x)));
+    await moveByWorld(480 - (await page.evaluate(() => window.__COSMIC_ARKANOID__.game.paddle.x)));
     await page.keyboard.down('ArrowLeft');
     await page.keyboard.down('ArrowRight');
     await page.waitForTimeout(160);
@@ -120,7 +186,7 @@ test.describe('gameplay', () => {
     await page.keyboard.down('KeyA');
     await page.waitForTimeout(100);
     await page.keyboard.up('KeyA');
-    await moveToWorldX(700);
+    await moveByWorld(700 - (await page.evaluate(() => window.__COSMIC_ARKANOID__.game.paddle.x)));
     const switchedX = await page.evaluate(() => window.__COSMIC_ARKANOID__.game.paddle.x);
     expect(Math.abs(switchedX - 700)).toBeLessThan(2);
 
@@ -128,7 +194,21 @@ test.describe('gameplay', () => {
     await page.setViewportSize({ width: 1024, height: 740 });
     await page.waitForTimeout(150);
     box = await canvas.boundingBox();
-    await moveToWorldX(240);
+    cursorX = box.x + box.width * 0.5;
+    await page.mouse.move(cursorX, cy());
+    await page.waitForTimeout(80);
+    await page.evaluate(({ cx }) => {
+      const game = window.__COSMIC_ARKANOID__.game;
+      game.paddle.x = 480;
+      game.input.pointerActive = true;
+      game.input.lastClientX = cx;
+      game.input.pointerDeltaX = 0;
+      game.input.pointerDelta = 0;
+      game.input.mouseDeltaX = 0;
+      game.input.mouseDelta = 0;
+      game.input.deltaX = 0;
+    }, { cx: cursorX });
+    await moveByWorld(240 - (await page.evaluate(() => window.__COSMIC_ARKANOID__.game.paddle.x)));
     const resizedX = await page.evaluate(() => window.__COSMIC_ARKANOID__.game.paddle.x);
     expect(Math.abs(resizedX - 240)).toBeLessThan(2);
 
@@ -394,7 +474,7 @@ test.describe('gameplay', () => {
 
     await page.evaluate(() => {
       const game = window.__COSMIC_ARKANOID__.game;
-      game.score = 22000;
+      game.score = 23000;
       game.lives = 5;
       game.levelTime = 100;
       game.bricksDestroyed = game.level.destructibleCount;

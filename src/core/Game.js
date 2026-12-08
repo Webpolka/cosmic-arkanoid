@@ -87,10 +87,8 @@ export class Game {
     this.input = new GameInput(this.canvas, {
       onLaunch: () => this.launchBalls(),
       onPause: () => this.pause(),
-      onPointerMove: (x) => {
+      onPointerMove: () => {
         if (this.state !== 'playing' || this.paused) return;
-        this.paddle.x = x;
-        this.paddle.clampPosition();
       },
       onBlur: () => {
         if (this.state === 'playing' && this.launched) this.pause();

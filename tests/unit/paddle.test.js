@@ -2,30 +2,30 @@ import { describe, expect, it } from 'vitest';
 import { Paddle } from '../../src/core/entities/Paddle.js';
 import { PADDLE, WORLD } from '../../src/config/gameConfig.js';
 
-const KEYBOARD = { pointerActive: false, pointerX: null, axis: 0 };
-const MOUSE = { pointerActive: true, pointerX: null, axis: 0 };
+const KEYBOARD = { pointerActive: false, pointerDeltaX: 0, axis: 0 };
+const MOUSE = { pointerActive: true, pointerDeltaX: 0, axis: 0 };
 
 describe('paddle input', () => {
-  it('snaps directly to the mouse target without smoothing', () => {
+  it('moves the paddle by the horizontal mouse delta', () => {
     const paddle = new Paddle();
-    paddle.update(1 / 120, { ...MOUSE, pointerX: 780 });
-    expect(paddle.x).toBe(780);
+    paddle.update(1 / 120, { ...MOUSE, pointerDeltaX: 200 });
+    expect(paddle.x).toBe(WORLD.width / 2 + 200);
   });
 
-  it('keeps mouse tracking exact across large cursor jumps', () => {
+  it('accumulates relative movement across separate updates', () => {
     const paddle = new Paddle();
-    paddle.update(1 / 120, { ...MOUSE, pointerX: 120 });
-    paddle.update(1 / 120, { ...MOUSE, pointerX: 840 });
-    expect(paddle.x).toBe(840);
+    paddle.update(1 / 120, { ...MOUSE, pointerDeltaX: -360 });
+    paddle.update(1 / 120, { ...MOUSE, pointerDeltaX: 720 });
+    expect(paddle.x).toBe(WORLD.width / 2 - 360 + 720);
   });
 
   it('clamps the paddle to the playfield on both edges', () => {
     const paddle = new Paddle();
-    paddle.update(1 / 120, { ...MOUSE, pointerX: -400 });
+    paddle.update(1 / 120, { ...MOUSE, pointerDeltaX: -1000 });
     expect(paddle.x).toBeGreaterThan(0);
     expect(paddle.left).toBeGreaterThanOrEqual(0);
 
-    paddle.update(1 / 120, { ...MOUSE, pointerX: WORLD.width + 400 });
+    paddle.update(1 / 120, { ...MOUSE, pointerDeltaX: 10000 });
     expect(paddle.right).toBeLessThanOrEqual(WORLD.width);
   });
 

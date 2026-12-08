@@ -314,7 +314,11 @@
     0 0 0 1px rgba(35, 89, 140, 0.3),
     0 0 34px rgba(32, 144, 224, 0.12),
     0 26px 70px rgba(0, 0, 0, 0.48);
-  cursor: crosshair;
+  cursor: default;
+}
+
+#game-canvas:hover {
+  cursor: none;
 }
 
 #game-canvas:focus-visible {

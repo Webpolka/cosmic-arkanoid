@@ -14,6 +14,12 @@ export class GameInput {
     this.keys = new Set();
     this.pointerActive = false;
     this.pointerX = null;
+    this.pointerDeltaX = 0;
+    this.pointerDelta = 0;
+    this.mouseDeltaX = 0;
+    this.mouseDelta = 0;
+    this.deltaX = 0;
+    this.lastClientX = null;
     this.enabled = true;
     this.connected = false;
 
@@ -37,6 +43,12 @@ export class GameInput {
     if (!enabled) {
       this.keys.clear();
       this.pointerActive = false;
+      this.pointerDeltaX = 0;
+      this.pointerDelta = 0;
+      this.mouseDeltaX = 0;
+      this.mouseDelta = 0;
+      this.deltaX = 0;
+      this.lastClientX = null;
     }
   }
 
@@ -82,6 +94,12 @@ export class GameInput {
       event.preventDefault();
       this.keys.add(code);
       this.pointerActive = false;
+      this.pointerDeltaX = 0;
+      this.pointerDelta = 0;
+      this.mouseDeltaX = 0;
+      this.mouseDelta = 0;
+      this.deltaX = 0;
+      this.lastClientX = null;
     }
   }
 
@@ -93,9 +111,27 @@ export class GameInput {
     if (!this.enabled) return;
     const rect = this.canvas.getBoundingClientRect();
     if (!rect.width) return;
-    this.pointerX = ((event.clientX - rect.left) / rect.width) * WORLD.width;
+
+    const scale = WORLD.width / rect.width;
+    let delta = 0;
+    if (typeof event?.movementX === 'number') {
+      delta = event.movementX * scale;
+    } else if (typeof event?.clientX === 'number' && this.lastClientX !== null) {
+      delta = (event.clientX - this.lastClientX) * scale;
+    }
+
+    if (typeof event?.clientX === 'number') {
+      this.lastClientX = event.clientX;
+      this.pointerX = ((event.clientX - rect.left) / rect.width) * WORLD.width;
+    }
+
+    this.pointerDeltaX += delta;
+    this.pointerDelta = this.pointerDeltaX;
+    this.mouseDeltaX = this.pointerDeltaX;
+    this.mouseDelta = this.pointerDeltaX;
+    this.deltaX = this.pointerDeltaX;
     this.pointerActive = true;
-    this.handlers.onPointerMove?.(this.pointerX);
+    this.handlers.onPointerMove?.(this.pointerDeltaX);
   }
 
   handlePointerDown(event) {
@@ -111,11 +147,23 @@ export class GameInput {
 
   handlePointerLeave() {
     this.pointerActive = false;
+    this.pointerDeltaX = 0;
+    this.pointerDelta = 0;
+    this.mouseDeltaX = 0;
+    this.mouseDelta = 0;
+    this.deltaX = 0;
+    this.lastClientX = null;
   }
 
   handleBlur() {
     this.keys.clear();
     this.pointerActive = false;
+    this.pointerDeltaX = 0;
+    this.pointerDelta = 0;
+    this.mouseDeltaX = 0;
+    this.mouseDelta = 0;
+    this.deltaX = 0;
+    this.lastClientX = null;
     this.handlers.onBlur?.();
   }
 }

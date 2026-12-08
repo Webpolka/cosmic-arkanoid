@@ -45,6 +45,31 @@ export class Paddle {
     };
   }
 
+  consumeMouseDelta(input) {
+    const keys = [
+      'pointerDeltaX',
+      'pointerDelta',
+      'mouseDeltaX',
+      'mouseDelta',
+      'deltaX',
+      'movementX',
+    ];
+    let value = 0;
+    let found = false;
+    for (const key of keys) {
+      if (Object.prototype.hasOwnProperty.call(input, key) && Number.isFinite(input[key])) {
+        if (!found) {
+          value = input[key];
+          found = true;
+        }
+      }
+    }
+    for (const key of keys) {
+      if (Object.prototype.hasOwnProperty.call(input, key)) input[key] = 0;
+    }
+    return found ? value : undefined;
+  }
+
   clampPosition() {
     const half = this.width / 2;
     this.x = clamp(this.x, half + 6, WORLD.width - half - 6);
@@ -53,10 +78,11 @@ export class Paddle {
   update(dt, input) {
     this.prevX = this.x;
 
-    if (input.pointerActive && Number.isFinite(input.pointerX)) {
-      // Mouse control is absolute: no smoothing and no speed limit, so the
-      // paddle reaches the cursor on the very next simulation step.
-      this.x = input.pointerX;
+    if (input?.pointerActive) {
+      // Mouse control is relative: the paddle moves by the accumulated
+      // horizontal mouse delta, regardless of where the cursor is.
+      const delta = this.consumeMouseDelta(input);
+      if (Number.isFinite(delta)) this.x += delta;
     } else {
       const axis = input.axis;
       if (axis !== 0) this.x += axis * PADDLE.keyboardSpeed * dt;
