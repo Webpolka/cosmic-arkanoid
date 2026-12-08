@@ -1,0 +1,219 @@
+{
+  "common": {
+    "on": "ON",
+    "off": "OFF",
+    "back": "Back",
+    "level": "Level",
+    "sector": "Sector",
+    "stars": "stars",
+    "score": "Score",
+    "best": "Best",
+    "locked": "Locked",
+    "notPlayed": "Not played"
+  },
+  "menu": {
+    "kicker": "DEEP SPACE ARCADE",
+    "subtitle": "Charge the core. Break the neon grid. Reclaim the cosmos.",
+    "play": "Start Game",
+    "playHint": "Continue at sector {level}",
+    "playComplete": "Replay the campaign",
+    "campaign": "Campaign",
+    "settings": "Settings",
+    "hint": "← → / A D move · Space launch · Esc pause · Mouse supported",
+    "pilotRecord": "Pilot Record",
+    "bestScore": "Best score",
+    "campaignProgress": "Campaign progress",
+    "levelsCompleted": "{done} / {total} sectors",
+    "starsCollected": "{stars} / {max} stars",
+    "sectors": "Sectors",
+    "starsWord": "Stars",
+    "statusComplete": "Campaign complete",
+    "statusInProgress": "Next: sector {level}",
+    "brand": "COSMIC ARKANOID"
+  },
+  "campaign": {
+    "eyebrow": "MISSION MAP",
+    "title": "Campaign",
+    "subtitle": "Select a sector and chase a three-star clear.",
+    "totalStars": "{stars} / {max} stars",
+    "best": "Best",
+    "launch": "Launch",
+    "levelLabel": "Sector {level}",
+    "lockedHint": "Complete the previous sector to unlock",
+    "completion": "{percent}% complete",
+    "replayHint": "Replay for a better rating"
+  },
+  "settings": {
+    "eyebrow": "SYSTEM",
+    "title": "Settings",
+    "subtitle": "Tune the cockpit. Every change is saved locally.",
+    "audio": "Audio",
+    "music": "Music",
+    "musicDesc": "Streamed cosmic soundtrack",
+    "sfx": "Sound effects",
+    "sfxDesc": "Impacts, bonuses and weapons",
+    "fullscreen": "Fullscreen",
+    "fullscreenDesc": "Toggle fullscreen mode",
+    "volume": "Volume",
+    "language": "Language",
+    "languageDesc": "The interface updates instantly",
+    "controls": "Controls",
+    "move": "Move paddle",
+    "moveKeys": "← → / A D",
+    "launch": "Launch ball",
+    "launchKeys": "Space",
+    "pause": "Pause",
+    "pauseKeys": "Esc",
+    "mouse": "Mouse control",
+    "mouseKeys": "Move cursor",
+    "reset": "Progress",
+    "resetDesc": "Erases stars, records and unlocked sectors. Audio and language settings are kept.",
+    "resetButton": "Reset campaign",
+    "resetTitle": "Reset campaign?",
+    "resetText": "All stars, records and unlocked sectors will be permanently erased. This cannot be undone.",
+    "resetConfirm": "Erase progress",
+    "resetCancel": "Keep progress",
+    "resetDone": "Campaign progress erased",
+    "russian": "Русский",
+    "english": "English"
+  },
+  "game": {
+    "levelShort": "LVL",
+    "levelIntro": "SECTOR {level}",
+    "score": "Score",
+    "best": "Best",
+    "lives": "Lives",
+    "balls": "Balls",
+    "pause": "Pause",
+    "fullscreen": "Fullscreen",
+    "pressToLaunch": "SPACE · LAUNCH",
+    "combo": "COMBO",
+    "hints": {
+      "move": "Move",
+      "launch": "Launch",
+      "pause": "Pause"
+    }
+  },
+  "pause": {
+    "title": "Simulation Paused",
+    "subtitle": "The grid is holding its breath.",
+    "continue": "Continue",
+    "settings": "Settings",
+    "restart": "Restart Level",
+    "levelSelect": "Level Selection",
+    "mainMenu": "Main Menu",
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit Fullscreen"
+  },
+  "results": {
+    "title": "Sector Cleared",
+    "subtitle": "Ion grid neutralised",
+    "score": "Final score",
+    "lives": "Lives left",
+    "time": "Time",
+    "bricks": "Bricks destroyed",
+    "stars": "Stars earned",
+    "best": "Best score",
+    "newRecord": "NEW RECORD",
+    "nextLevel": "Next Level",
+    "replay": "Replay Level",
+    "levelSelect": "Level Selection",
+    "finishCampaign": "Finish Campaign",
+    "target": "3★ target · {score} pts · {lives} lives · {time}",
+    "noBest": "First flight"
+  },
+  "gameOver": {
+    "title": "Signal Lost",
+    "subtitle": "The grid held this time. Recalibrate and strike again.",
+    "score": "Final score",
+    "best": "Best score",
+    "level": "Sector {level}",
+    "retry": "Retry",
+    "levelSelect": "Level Selection",
+    "mainMenu": "Main Menu"
+  },
+  "campaignComplete": {
+    "eyebrow": "CAMPAIGN COMPLETE",
+    "title": "Cosmic Legend",
+    "subtitle": "Every sector is clear. The neon grid bows to you.",
+    "stars": "{stars} / {max} stars",
+    "levels": "{done} / {total} sectors cleared",
+    "starsWord": "Stars",
+    "levelsWord": "Sectors",
+    "best": "Best score",
+    "levelSelect": "Campaign Map",
+    "mainMenu": "Main Menu"
+  },
+  "powerups": {
+    "expand": {
+      "name": "Platform +",
+      "desc": "Widens the paddle"
+    },
+    "shrink": {
+      "name": "Platform −",
+      "desc": "Narrows the paddle"
+    },
+    "multiball": {
+      "name": "Multiball",
+      "desc": "Splits one ball into three"
+    },
+    "slow": {
+      "name": "Slow Motion",
+      "desc": "Slows every active ball"
+    },
+    "fast": {
+      "name": "Overdrive",
+      "desc": "Accelerates every active ball"
+    },
+    "sticky": {
+      "name": "Magnetic Grip",
+      "desc": "Catches and holds the ball"
+    },
+    "laser": {
+      "name": "Laser Array",
+      "desc": "Fires twin plasma bolts"
+    },
+    "life": {
+      "name": "Extra Life",
+      "desc": "Restores one life"
+    },
+    "score": {
+      "name": "Data Cache",
+      "desc": "Instant score bonus"
+    }
+  },
+  "levels": {
+    "1": { "name": "First Contact" },
+    "2": { "name": "Stardust Lattice" },
+    "3": { "name": "Titanium Belt" },
+    "4": { "name": "Nebula Spiral" },
+    "5": { "name": "Ion Storm" },
+    "6": { "name": "Corridor Zero" },
+    "7": { "name": "Density Core" },
+    "8": { "name": "Quantum Lattice" },
+    "9": { "name": "Event Horizon" },
+    "10": { "name": "Cosmic Crown" },
+    "11": { "name": "Neon Cross" },
+    "12": { "name": "Orbital Ring" },
+    "13": { "name": "Zigzag Drift" },
+    "14": { "name": "Pillar Field" },
+    "15": { "name": "Nested Core" },
+    "16": { "name": "Checkerboard" },
+    "17": { "name": "Hourglass" },
+    "18": { "name": "Staggered Maze" },
+    "19": { "name": "Gravity Well" },
+    "20": { "name": "Final Core" }
+  },
+  "notifications": {
+    "levelUnlocked": "Sector {level} unlocked",
+    "newRecord": "New record in sector {level}",
+    "progressReset": "Campaign progress reset",
+    "starsImproved": "Star rating improved"
+  },
+  "mobile": {
+    "badge": "DESKTOP EXPERIENCE",
+    "title": "Cosmic Arkanoid is a desktop game",
+    "text": "Open the game on a Windows, macOS or Linux computer with a keyboard and mouse to play the full campaign.",
+    "hint": "This experience is designed for a large screen."
+  }
+}

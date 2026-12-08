@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dev-dist/
+.vite/
+.DS_Store
+*.log
+playwright-report/
+test-results/
+blob-report/

@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#05060f" />
+    <meta
+      name="description"
+      content="Cosmic Arkanoid — a neon deep-space arcade campaign. Break the grid, catch power-ups and chase three-star clears."
+    />
+    <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg" />
+    <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
+    <title>Cosmic Arkanoid</title>
+  </head>
+  <body>
+    <canvas id="space-bg" class="space-bg" aria-hidden="true"></canvas>
+    <div class="space-vignette" aria-hidden="true"></div>
+
+    <div id="app" class="app">
+      <section id="screen-menu" class="screen screen--menu is-active">
+        <header class="topbar">
+          <div class="lang-switch" data-lang-switch role="group" data-i18n-aria="settings.language">
+            <button type="button" data-lang="ru">RU</button>
+            <button type="button" data-lang="en">EN</button>
+          </div>
+        </header>
+
+        <div class="menu-layout">
+          <div class="menu-hero">
+            <div class="logo-wrap">
+              <div class="logo-orbit" aria-hidden="true">
+                <img class="logo-image" src="./assets/logo.svg" alt="Cosmic Arkanoid" width="168" height="168" />
+              </div>
+              <div class="logo-text">
+                <span class="eyebrow" data-i18n="menu.kicker"></span>
+                <h1 class="logo-title"><span>COSMIC</span><strong>ARKANOID</strong></h1>
+                <p class="logo-subtitle" data-i18n="menu.subtitle"></p>
+              </div>
+            </div>
+
+            <nav class="menu-actions" aria-label="Main menu">
+              <button id="btn-play" class="btn btn-primary btn-hero" type="button">
+                <span class="btn-hero-main" data-i18n="menu.play"></span>
+                <span id="menu-play-hint" class="btn-hero-hint"></span>
+              </button>
+              <button id="btn-campaign" class="btn btn-ghost" type="button" data-i18n="menu.campaign"></button>
+              <button id="btn-settings" class="btn btn-ghost" type="button" data-i18n="menu.settings"></button>
+            </nav>
+
+            <p class="menu-hint" data-i18n="menu.hint"></p>
+          </div>
+
+          <aside class="menu-stats panel">
+            <div class="panel-corner" aria-hidden="true"></div>
+            <span class="eyebrow" data-i18n="menu.pilotRecord"></span>
+            <div class="stat-hero">
+              <span data-i18n="menu.bestScore"></span>
+              <strong id="menu-best">0</strong>
+            </div>
+
+            <div class="progress-block">
+              <div class="progress-head">
+                <span data-i18n="menu.campaignProgress"></span>
+                <span id="menu-progress-percent">0%</span>
+              </div>
+              <div class="progress-track" aria-hidden="true">
+                <div id="menu-progress-bar" class="progress-fill"></div>
+              </div>
+              <div class="progress-meta">
+                <span id="menu-levels"></span>
+                <span id="menu-stars"></span>
+              </div>
+            </div>
+
+            <div class="record-grid">
+              <div class="record-cell">
+                <span id="menu-completed-label">0 / 10</span>
+                <small data-i18n="menu.sectors"></small>
+              </div>
+              <div class="record-cell">
+                <span id="menu-stars-total">0 / 30</span>
+                <small data-i18n="menu.starsWord"></small>
+              </div>
+            </div>
+
+            <div class="status-badge" id="menu-status"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="screen-campaign" class="screen screen--page" hidden>
+        <header class="page-head">
+          <button id="btn-campaign-back" class="icon-btn" type="button" data-i18n-aria="common.back">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <div class="page-title">
+            <span class="eyebrow" data-i18n="campaign.eyebrow"></span>
+            <h1 data-i18n="campaign.title"></h1>
+            <p data-i18n="campaign.subtitle"></p>
+          </div>
+          <div class="page-summary">
+            <strong id="campaign-stars-total">0 / 30</strong>
+            <span id="campaign-completion"></span>
+          </div>
+        </header>
+
+        <div id="level-grid" class="level-grid"></div>
+      </section>
+
+      <section id="screen-settings" class="screen screen--page" hidden>
+        <header class="page-head">
+          <button id="btn-settings-back" class="icon-btn" type="button" data-i18n-aria="common.back">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <div class="page-title">
+            <span class="eyebrow" data-i18n="settings.eyebrow"></span>
+            <h1 data-i18n="settings.title"></h1>
+            <p data-i18n="settings.subtitle"></p>
+          </div>
+          <div class="lang-switch" data-lang-switch role="group" data-i18n-aria="settings.language">
+            <button type="button" data-lang="ru">RU</button>
+            <button type="button" data-lang="en">EN</button>
+          </div>
+        </header>
+
+        <div class="settings-grid">
+          <section class="panel settings-panel">
+            <h2 data-i18n="settings.audio"></h2>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong data-i18n="settings.music"></strong>
+                <small data-i18n="settings.musicDesc"></small>
+              </div>
+              <label class="toggle">
+                <input id="settings-music-on" type="checkbox" />
+                <span class="toggle-track"><span class="toggle-knob"></span></span>
+                <span id="settings-music-state" class="toggle-label"></span>
+              </label>
+            </div>
+            <div class="slider-row">
+              <label for="settings-music-volume" data-i18n="settings.volume"></label>
+              <input id="settings-music-volume" class="range" type="range" min="0" max="100" step="1" />
+              <output id="settings-music-value" for="settings-music-volume">36%</output>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong data-i18n="settings.sfx"></strong>
+                <small data-i18n="settings.sfxDesc"></small>
+              </div>
+              <label class="toggle">
+                <input id="settings-sfx-on" type="checkbox" />
+                <span class="toggle-track"><span class="toggle-knob"></span></span>
+                <span id="settings-sfx-state" class="toggle-label"></span>
+              </label>
+            </div>
+            <div class="slider-row">
+              <label for="settings-sfx-volume" data-i18n="settings.volume"></label>
+              <input id="settings-sfx-volume" class="range" type="range" min="0" max="100" step="1" />
+              <output id="settings-sfx-value" for="settings-sfx-volume">60%</output>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <strong data-i18n="settings.fullscreen"></strong>
+                <small data-i18n="settings.fullscreenDesc"></small>
+              </div>
+              <label class="toggle">
+                <input id="settings-fullscreen-on" type="checkbox" />
+                <span class="toggle-track"><span class="toggle-knob"></span></span>
+                <span id="settings-fullscreen-state" class="toggle-label"></span>
+              </label>
+            </div>
+          </section>
+
+          <section class="panel settings-panel">
+            <h2 data-i18n="settings.language"></h2>
+            <p class="panel-note" data-i18n="settings.languageDesc"></p>
+            <div class="language-cards" data-lang-switch role="group" data-i18n-aria="settings.language">
+              <button type="button" class="language-card" data-lang="ru">
+                <span>RU</span>
+                <strong data-i18n="settings.russian"></strong>
+              </button>
+              <button type="button" class="language-card" data-lang="en">
+                <span>EN</span>
+                <strong data-i18n="settings.english"></strong>
+              </button>
+            </div>
+
+            <div class="divider"></div>
+            <h2 data-i18n="settings.controls"></h2>
+            <div class="controls-list">
+              <div class="control-row">
+                <span data-i18n="settings.move"></span>
+                <kbd data-i18n="settings.moveKeys"></kbd>
+              </div>
+              <div class="control-row">
+                <span data-i18n="settings.launch"></span>
+                <kbd data-i18n="settings.launchKeys"></kbd>
+              </div>
+              <div class="control-row">
+                <span data-i18n="settings.pause"></span>
+                <kbd data-i18n="settings.pauseKeys"></kbd>
+              </div>
+              <div class="control-row">
+                <span data-i18n="settings.mouse"></span>
+                <kbd data-i18n="settings.mouseKeys"></kbd>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel settings-panel settings-panel--danger">
+            <h2 data-i18n="settings.reset"></h2>
+            <p class="panel-note" data-i18n="settings.resetDesc"></p>
+            <button id="btn-reset-progress" class="btn btn-danger" type="button" data-i18n="settings.resetButton"></button>
+          </section>
+        </div>
+      </section>
+
+      <section id="screen-game" class="screen screen--game" hidden>
+        <div class="game-shell">
+          <header class="game-hud">
+            <div class="hud-block hud-level">
+              <span class="hud-kicker" data-i18n="game.levelShort"></span>
+              <strong id="hud-level">01</strong>
+              <span id="hud-level-name" class="hud-level-name"></span>
+            </div>
+
+            <div class="hud-block hud-score">
+              <span class="hud-label" data-i18n="game.score"></span>
+              <strong id="hud-score">0</strong>
+              <span id="hud-combo" class="hud-combo" hidden></span>
+            </div>
+
+            <div class="hud-block hud-best">
+              <span class="hud-label" data-i18n="game.best"></span>
+              <strong id="hud-best">0</strong>
+            </div>
+
+            <div class="hud-block hud-lives">
+              <span class="hud-label" data-i18n="game.lives"></span>
+              <span id="hud-lives" class="life-row"></span>
+            </div>
+
+            <div class="hud-block hud-balls">
+              <span class="hud-label" data-i18n="game.balls"></span>
+              <strong id="hud-balls">1</strong>
+            </div>
+
+            <div id="hud-effects" class="hud-effects"></div>
+
+            <button id="btn-pause" class="icon-btn pause-button" type="button" data-i18n-aria="game.pause">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
+            </button>
+
+            <button id="btn-fullscreen" class="icon-btn fullscreen-button" type="button" data-i18n-aria="game.fullscreen" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true" data-icon="enter"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true" data-icon="exit" hidden><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" /></svg>
+            </button>
+          </header>
+
+          <div id="field-frame" class="field-frame">
+            <canvas id="game-canvas" aria-label="Cosmic Arkanoid playfield"></canvas>
+            <div class="field-corners" aria-hidden="true"></div>
+          </div>
+
+          <footer class="game-footer">
+            <span><kbd>←</kbd><kbd>→</kbd><span data-i18n="game.hints.move"></span></span>
+            <span><kbd>Space</kbd><span data-i18n="game.hints.launch"></span></span>
+            <span><kbd>Esc</kbd><span data-i18n="game.hints.pause"></span></span>
+            <span><kbd>Mouse</kbd><span data-i18n="settings.mouse"></span></span>
+          </footer>
+        </div>
+
+        <div id="pause-overlay" class="overlay" hidden>
+          <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+            <span class="eyebrow" data-i18n="pause.subtitle"></span>
+            <h2 id="pause-title" data-i18n="pause.title"></h2>
+            <div class="modal-actions">
+              <button class="btn btn-primary" type="button" data-action="resume" data-i18n="pause.continue"></button>
+              <button class="btn btn-ghost" type="button" data-action="settings" data-i18n="pause.settings"></button>
+              <button class="btn btn-ghost" type="button" data-action="restart" data-i18n="pause.restart"></button>
+              <button class="btn btn-ghost" type="button" data-action="levels" data-i18n="pause.levelSelect"></button>
+              <button class="btn btn-ghost" type="button" data-action="menu" data-i18n="pause.mainMenu"></button>
+            </div>
+          </div>
+        </div>
+
+        <div id="results-overlay" class="overlay" hidden>
+          <div class="modal modal--wide results-modal" role="dialog" aria-modal="true" aria-labelledby="results-title">
+            <span id="results-level-label" class="eyebrow"></span>
+            <h2 id="results-title" data-i18n="results.title"></h2>
+            <p data-i18n="results.subtitle"></p>
+
+            <div id="results-stars" class="stars-display" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="star"><path d="M12 2.6l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.4l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.6z" /></svg>
+              <svg viewBox="0 0 24 24" class="star"><path d="M12 2.6l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.4l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.6z" /></svg>
+              <svg viewBox="0 0 24 24" class="star"><path d="M12 2.6l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.4l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.6z" /></svg>
+            </div>
+
+            <div id="results-record" class="record-badge" hidden data-i18n="results.newRecord"></div>
+
+            <div class="result-stats">
+              <div class="result-stat">
+                <span data-i18n="results.score"></span>
+                <strong id="results-score">0</strong>
+              </div>
+              <div class="result-stat">
+                <span data-i18n="results.lives"></span>
+                <strong id="results-lives">0</strong>
+              </div>
+              <div class="result-stat">
+                <span data-i18n="results.time"></span>
+                <strong id="results-time">00:00</strong>
+              </div>
+              <div class="result-stat">
+                <span data-i18n="results.bricks"></span>
+                <strong id="results-bricks">0</strong>
+              </div>
+            </div>
+
+            <div class="result-best">
+              <span data-i18n="results.best"></span>
+              <strong id="results-best">0</strong>
+            </div>
+            <p id="results-target" class="target-line"></p>
+
+            <div class="modal-actions modal-actions--row">
+              <button id="btn-next-level" class="btn btn-primary" type="button" data-i18n="results.nextLevel"></button>
+              <button id="btn-replay-level" class="btn btn-ghost" type="button" data-i18n="results.replay"></button>
+              <button id="btn-results-levels" class="btn btn-ghost" type="button" data-i18n="results.levelSelect"></button>
+            </div>
+          </div>
+        </div>
+
+        <div id="gameover-overlay" class="overlay" hidden>
+          <div class="modal gameover-modal" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+            <span id="gameover-level" class="eyebrow"></span>
+            <h2 id="gameover-title" data-i18n="gameOver.title"></h2>
+            <p data-i18n="gameOver.subtitle"></p>
+            <div class="result-stats result-stats--compact">
+              <div class="result-stat">
+                <span data-i18n="gameOver.score"></span>
+                <strong id="gameover-score">0</strong>
+              </div>
+              <div class="result-stat">
+                <span data-i18n="gameOver.best"></span>
+                <strong id="gameover-best">0</strong>
+              </div>
+            </div>
+            <div class="modal-actions">
+              <button id="btn-retry-level" class="btn btn-primary" type="button" data-i18n="gameOver.retry"></button>
+              <button id="btn-gameover-levels" class="btn btn-ghost" type="button" data-i18n="gameOver.levelSelect"></button>
+              <button id="btn-gameover-menu" class="btn btn-ghost" type="button" data-i18n="gameOver.mainMenu"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-campaign-complete" class="screen screen--complete" hidden>
+        <div class="complete-halo" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="complete-card">
+          <img src="./assets/logo.svg" alt="" width="112" height="112" class="complete-logo" />
+          <span class="eyebrow" data-i18n="campaignComplete.eyebrow"></span>
+          <h1 data-i18n="campaignComplete.title"></h1>
+          <p data-i18n="campaignComplete.subtitle"></p>
+          <div class="complete-stars" id="complete-stars" aria-hidden="true"></div>
+          <div class="complete-stats">
+            <div>
+              <strong id="complete-star-count">0 / 30</strong>
+              <span data-i18n="campaignComplete.starsWord"></span>
+            </div>
+            <div>
+              <strong id="complete-levels">10 / 10</strong>
+              <span data-i18n="campaignComplete.levelsWord"></span>
+            </div>
+            <div>
+              <strong id="complete-best">0</strong>
+              <span data-i18n="campaignComplete.best"></span>
+            </div>
+          </div>
+          <div class="modal-actions modal-actions--row">
+            <button id="btn-complete-levels" class="btn btn-primary" type="button" data-i18n="campaignComplete.levelSelect"></button>
+            <button id="btn-complete-menu" class="btn btn-ghost" type="button" data-i18n="campaignComplete.mainMenu"></button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div id="mobile-gate" class="mobile-gate" aria-live="polite">
+      <div class="mobile-orbit" aria-hidden="true"></div>
+      <img src="./assets/logo.svg" alt="Cosmic Arkanoid" width="128" height="128" />
+      <span class="eyebrow" data-i18n="mobile.badge"></span>
+      <h1 data-i18n="mobile.title"></h1>
+      <p data-i18n="mobile.text"></p>
+      <small data-i18n="mobile.hint"></small>
+    </div>
+
+    <div id="toast-layer" class="toast-layer" aria-live="polite"></div>
+    <div id="modal-root"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
