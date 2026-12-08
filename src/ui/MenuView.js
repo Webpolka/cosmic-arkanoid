@@ -1,4 +1,5 @@
 import { $ } from './dom.js';
+import { TOTAL_LEVELS } from '../config/levels.js';
 
 export class MenuView {
   constructor({ i18n, progress, onPlay, onCampaign, onSettings }) {
@@ -35,13 +36,13 @@ export class MenuView {
     this.progressPercent.textContent = `${stats.percent}%`;
     this.levels.textContent = this.i18n.t('menu.levelsCompleted', {
       done: stats.completedCount,
-      total: 10,
+      total: TOTAL_LEVELS,
     });
     this.stars.textContent = this.i18n.t('menu.starsCollected', {
       stars: stats.totalStars,
       max: stats.maxStars,
     });
-    this.completedLabel.textContent = `${stats.completedCount} / 10`;
+    this.completedLabel.textContent = `${stats.completedCount} / ${TOTAL_LEVELS}`;
     this.starsTotal.textContent = `${stats.totalStars} / ${stats.maxStars}`;
 
     this.playHint.textContent = stats.campaignCompleted

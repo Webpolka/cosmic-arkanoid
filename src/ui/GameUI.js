@@ -1,4 +1,5 @@
 import { POWERUP_TYPES } from '../config/gameConfig.js';
+import { TOTAL_LEVELS } from '../config/levels.js';
 import { animateStars } from './Stars.js';
 import { powerupIcon } from './icons.js';
 import { $, setHidden } from './dom.js';
@@ -225,7 +226,7 @@ export class GameUI {
       this.resultsRecord.hidden = true;
     }
 
-    const isLastLevel = result.levelId >= 10;
+    const isLastLevel = result.levelId >= TOTAL_LEVELS;
     this.resultsNext.textContent = isLastLevel
       ? this.i18n.t('results.finishCampaign')
       : this.i18n.t('results.nextLevel');

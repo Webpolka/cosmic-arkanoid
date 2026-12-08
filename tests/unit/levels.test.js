@@ -78,8 +78,8 @@ describe('content configuration', () => {
     }
   });
 
-  it('provides the complete ten-track CDN playlist', () => {
-    expect(CDN_TRACKS).toHaveLength(10);
+  it('provides the complete CDN playlist', () => {
+    expect(CDN_TRACKS).toHaveLength(16);
     CDN_TRACKS.forEach((track, index) => {
       expect(track).toContain(`track-${String(index + 1).padStart(2, '0')}.mp3`);
     });

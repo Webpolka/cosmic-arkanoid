@@ -374,7 +374,7 @@ test.describe('gameplay', () => {
 
     await page.evaluate(() => {
       const app = window.__COSMIC_ARKANOID__;
-      for (let id = 1; id <= 9; id += 1) {
+      for (let id = 1; id <= 19; id += 1) {
         app.progress.recordLevelResult({
           levelId: id,
           score: 3000 + id,
@@ -384,11 +384,11 @@ test.describe('gameplay', () => {
           bricksDestroyed: 10,
         });
       }
-      app.startLevel(10);
+      app.startLevel(20);
     });
 
     await expect(page.locator('#screen-game')).toBeVisible();
-    await expect(page.locator('#hud-level')).toHaveText('10');
+    await expect(page.locator('#hud-level')).toHaveText('20');
     await page.keyboard.press('Space');
     await page.waitForTimeout(250);
 
@@ -410,9 +410,9 @@ test.describe('gameplay', () => {
     await page.locator('#btn-next-level').click();
 
     await expect(page.locator('#screen-campaign-complete')).toBeVisible();
-    await expect(page.locator('#complete-star-count')).toHaveText('30 / 30');
-    await expect(page.locator('#complete-levels')).toHaveText('10 / 10');
-    await expect(page.locator('#complete-stars .star.is-earned')).toHaveCount(30);
+    await expect(page.locator('#complete-star-count')).toHaveText('60 / 60');
+    await expect(page.locator('#complete-levels')).toHaveText('20 / 20');
+    await expect(page.locator('#complete-stars .star.is-earned')).toHaveCount(60);
 
     const completed = await page.evaluate(() => window.__COSMIC_ARKANOID__.progress.getStats().campaignCompleted);
     expect(completed).toBe(true);

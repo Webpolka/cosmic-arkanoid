@@ -1,4 +1,4 @@
-import { LEVELS } from '../config/levels.js';
+import { LEVELS, TOTAL_LEVELS } from '../config/levels.js';
 import { I18n, SUPPORTED_LANGUAGES } from '../i18n/I18n.js';
 import { SettingsStore } from '../storage/SettingsStore.js';
 import { ProgressStore } from '../storage/ProgressStore.js';
@@ -267,7 +267,7 @@ export class App {
 
   goToNextLevel() {
     const next = this.currentLevelId + 1;
-    if (next <= 10 && this.progress.isUnlocked(next)) {
+    if (next <= TOTAL_LEVELS && this.progress.isUnlocked(next)) {
       this.startLevel(next);
     } else {
       this.showCampaign();
@@ -327,7 +327,7 @@ export class App {
   renderComplete() {
     const stats = this.progress.getStats();
     $('#complete-star-count').textContent = `${stats.totalStars} / ${stats.maxStars}`;
-    $('#complete-levels').textContent = `${stats.completedCount} / 10`;
+    $('#complete-levels').textContent = `${stats.completedCount} / ${TOTAL_LEVELS}`;
     $('#complete-best').textContent = this.i18n.formatNumber(stats.bestOverallScore);
 
     const container = $('#complete-stars');

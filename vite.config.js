@@ -13,7 +13,7 @@ export default defineConfig({
       manifest: {
         name: 'Cosmic Arkanoid',
         short_name: 'Arkanoid',
-        description: 'A neon deep-space Arkanoid campaign with ten sectors, power-ups and three-star clears.',
+        description: 'A neon deep-space Arkanoid campaign with twenty sectors, power-ups and three-star clears.',
         theme_color: '#05060f',
         background_color: '#04060e',
         display: 'standalone',
