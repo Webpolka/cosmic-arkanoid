@@ -9,7 +9,13 @@
     "score": "Score",
     "best": "Best",
     "locked": "Locked",
-    "notPlayed": "Not played"
+    "notPlayed": "Not played",
+    "universe": "Go to Universe"
+  },
+  "fullscreenWelcome": {
+    "title": "FULLSCREEN MODE",
+    "text": "For the best gaming experience, we recommend playing in fullscreen mode. It helps you focus on the game and enjoy the experience without distractions.",
+    "ok": "OK"
   },
   "menu": {
     "kicker": "DEEP SPACE ARCADE",
@@ -211,9 +217,7 @@
     "starsImproved": "Star rating improved"
   },
   "mobile": {
-    "badge": "DESKTOP EXPERIENCE",
-    "title": "Cosmic Arkanoid is a desktop game",
-    "text": "Open the game on a Windows, macOS or Linux computer with a keyboard and mouse to play the full campaign.",
-    "hint": "This experience is designed for a large screen."
+    "badge": "Desktop Only",
+    "text": "This game is designed for desktop devices and requires a keyboard."
   }
 }

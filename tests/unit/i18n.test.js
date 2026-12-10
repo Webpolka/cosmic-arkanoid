@@ -3,7 +3,7 @@ import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import en from '../../src/i18n/locales/en.json';
 import ru from '../../src/i18n/locales/ru.json';
-import { I18n } from '../../src/i18n/I18n.js';
+import { I18n, resolveInitialLanguage } from '../../src/i18n/I18n.js';
 
 function flatten(value, prefix = '', result = {}) {
   for (const [key, entry] of Object.entries(value)) {
@@ -81,6 +81,16 @@ describe('i18n engine', () => {
     const i18n = new I18n('ru');
     expect(i18n.t('does.not.exist')).toBe('does.not.exist');
     expect(i18n.t('levels.1.name')).toBe('Первый контакт');
+  });
+
+  it('resolves the initial language from ?lang= with English as the default', () => {
+    expect(resolveInitialLanguage('?lang=ru')).toBe('ru');
+    expect(resolveInitialLanguage('?lang=en', 'ru')).toBe('en');
+    expect(resolveInitialLanguage('', 'ru')).toBe('ru');
+    expect(resolveInitialLanguage('?lang=de', 'ru')).toBe('ru');
+    expect(resolveInitialLanguage('?lang=xx')).toBe('en');
+    expect(resolveInitialLanguage('')).toBe('en');
+    expect(resolveInitialLanguage('', undefined)).toBe('en');
   });
 
   it('formats time consistently', () => {

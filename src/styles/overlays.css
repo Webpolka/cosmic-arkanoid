@@ -269,6 +269,25 @@
   color: #ffe0e7;
 }
 
+/* Fullscreen welcome */
+
+.fullscreen-welcome {
+  z-index: 150;
+}
+
+.fullscreen-welcome-modal {
+  width: min(520px, 100%);
+}
+
+.fullscreen-welcome-modal h2 {
+  font-size: clamp(22px, 2.6vw, 32px);
+}
+
+.fullscreen-welcome-modal .modal-actions .btn {
+  width: min(220px, 100%);
+  margin: 0 auto;
+}
+
 /* Confirmation */
 
 .confirm-modal {

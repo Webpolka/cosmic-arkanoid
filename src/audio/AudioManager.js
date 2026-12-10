@@ -1,5 +1,18 @@
 import { AUDIO } from '../config/gameConfig.js';
-import { CDN_TRACKS } from './tracks.js';
+import { CDN_TRACKS_URL } from './tracks.js';
+
+// The centralized playlist is fetched from the shared CDN module on first
+// music start. No track URLs are duplicated in this project; if the module
+// cannot be loaded the game simply continues without music.
+let cdnTracksPromise = null;
+function loadCdnTracks() {
+  if (!cdnTracksPromise) {
+    cdnTracksPromise = import(/* @vite-ignore */ CDN_TRACKS_URL)
+      .then((module) => (Array.isArray(module.CDN_TRACKS) ? module.CDN_TRACKS : []))
+      .catch(() => []);
+  }
+  return cdnTracksPromise;
+}
 
 const TRACK_LOAD_TIMEOUT = 16000;
 
@@ -13,9 +26,11 @@ export class AudioManager {
     this.ctx = null;
     this.musicGain = null;
     this.sfxGain = null;
+    this.sfxLimiter = null;
     this.noiseBuffer = null;
 
     this.trackIndex = 0;
+    this.tracks = null;
     this.trackQueue = [];
     this.lastTrackIndex = -1;
     this.trackAudio = null;
@@ -46,10 +61,21 @@ export class AudioManager {
       this.ctx = new Context();
       this.musicGain = this.ctx.createGain();
       this.sfxGain = this.ctx.createGain();
+      // Safety limiter on the SFX bus only: catches rare overlaps (several
+      // impacts in the same frame at high SFX volume) so the sum cannot
+      // clip harshly. Threshold is high enough that normal play at the
+      // default 50% never engages it audibly.
+      this.sfxLimiter = this.ctx.createDynamicsCompressor();
+      this.sfxLimiter.threshold.value = -3;
+      this.sfxLimiter.knee.value = 0;
+      this.sfxLimiter.ratio.value = 20;
+      this.sfxLimiter.attack.value = 0.002;
+      this.sfxLimiter.release.value = 0.12;
       this.musicGain.gain.value = 0;
       this.sfxGain.gain.value = this.sfxEnabled ? this.sfxVolume : 0;
       this.musicGain.connect(this.ctx.destination);
-      this.sfxGain.connect(this.ctx.destination);
+      this.sfxGain.connect(this.sfxLimiter);
+      this.sfxLimiter.connect(this.ctx.destination);
     } catch (error) {
       console.warn('Cosmic Arkanoid: Web Audio is unavailable.', error);
       this.ctx = null;
@@ -134,12 +160,26 @@ export class AudioManager {
       this.playCurrentTrack();
       return;
     }
-    this.loadTrack();
+    if (this.tracks) {
+      this.loadTrack();
+      return;
+    }
+    const token = this.trackToken;
+    loadCdnTracks().then((tracks) => {
+      if (token !== this.trackToken || !this.ctx || !this.musicEnabled || this.musicUnavailable) return;
+      if (!tracks.length) {
+        this.musicUnavailable = true;
+        this.musicStarted = false;
+        return;
+      }
+      this.tracks = tracks;
+      this.loadTrack();
+    });
   }
 
   pickTrackIndex() {
     if (this.trackQueue.length === 0) {
-      this.trackQueue = Array.from({ length: CDN_TRACKS.length }, (_, i) => i);
+      this.trackQueue = Array.from({ length: this.tracks.length }, (_, i) => i);
       for (let i = this.trackQueue.length - 1; i > 0; i -= 1) {
         const j = Math.floor(Math.random() * (i + 1));
         [this.trackQueue[i], this.trackQueue[j]] = [this.trackQueue[j], this.trackQueue[i]];
@@ -159,16 +199,16 @@ export class AudioManager {
   }
 
   loadTrack(index = this.pickTrackIndex()) {
-    if (!this.ctx || !this.musicEnabled || this.musicUnavailable) return;
+    if (!this.ctx || !this.musicEnabled || this.musicUnavailable || !this.tracks?.length) return;
     this.cleanupTrack();
     const token = ++this.trackToken;
-    this.trackIndex = ((index % CDN_TRACKS.length) + CDN_TRACKS.length) % CDN_TRACKS.length;
+    this.trackIndex = ((index % this.tracks.length) + this.tracks.length) % this.tracks.length;
 
     const audio = new Audio();
     audio.crossOrigin = 'anonymous';
     audio.preload = 'auto';
     audio.volume = 1;
-    audio.src = CDN_TRACKS[this.trackIndex];
+    audio.src = this.tracks[this.trackIndex];
     this.trackAudio = audio;
 
     try {
@@ -241,7 +281,7 @@ export class AudioManager {
     this.trackAttempts += 1;
     this.cleanupTrack();
 
-    if (this.trackAttempts >= CDN_TRACKS.length) {
+    if (this.tracks && this.trackAttempts >= this.tracks.length) {
       this.musicUnavailable = true;
       this.musicStarted = false;
       this.trackAttempts = 0;
@@ -312,67 +352,79 @@ export class AudioManager {
     this.lastSfx.set(name, now);
 
     switch (name) {
+      // Voice levels below are peaks BEFORE the sfxGain bus (user SFX
+      // volume, default 0.5). They were measured at 0.03-0.11, which after
+      // the x0.5 bus put every impact at -26..-37 dBFS -- far under the
+      // music peaks -- hence the quiet, dull hits. Impact voices now peak
+      // around 0.3-0.6 pre-bus (about -12..-8 dBFS at the default 50%),
+      // with a short high-frequency click layer so strikes read crisply
+      // instead of as low thuds. The bus limiter guards overlaps.
       case 'launch':
-        this.tone(250, 720, 0.18, 'sawtooth', 0.075);
-        this.tone(520, 1100, 0.13, 'sine', 0.045, 0.02);
-        this.noise(0.08, 0.04, 2400);
+        this.tone(250, 720, 0.18, 'sawtooth', 0.16);
+        this.tone(520, 1100, 0.13, 'sine', 0.09, 0.02);
+        this.noise(0.08, 0.08, 2400);
         break;
       case 'paddle':
-        this.tone(210, 130, 0.09, 'triangle', 0.11);
-        this.tone(420, 260, 0.06, 'sine', 0.035, 0.01);
+        this.tone(330, 175, 0.09, 'triangle', 0.5);
+        this.tone(660, 380, 0.05, 'sine', 0.12, 0.008);
+        this.noise(0.025, 0.18, 2000, 'highpass');
         break;
       case 'wall':
-        this.tone(300, 220, 0.05, 'square', 0.045);
+        this.tone(340, 240, 0.05, 'square', 0.22);
+        this.noise(0.02, 0.12, 3000, 'highpass');
         break;
       case 'brickHit':
-        this.tone(420, 300, 0.055, 'square', 0.055);
-        this.noise(0.035, 0.025, 2800);
+        this.tone(480, 330, 0.055, 'square', 0.3);
+        this.noise(0.03, 0.18, 3000);
+        this.noise(0.015, 0.1, 3500, 'highpass');
         break;
       case 'brickBreak':
-        this.tone(600, 150, 0.16, 'triangle', 0.085);
-        this.tone(980, 420, 0.09, 'sine', 0.04, 0.015);
-        this.noise(0.15, 0.09, 1900);
+        this.tone(640, 150, 0.16, 'triangle', 0.52);
+        this.tone(980, 420, 0.09, 'sine', 0.2, 0.015);
+        this.noise(0.15, 0.38, 1900);
+        this.noise(0.02, 0.14, 3000, 'highpass');
         break;
       case 'metal':
-        this.tone(1250, 920, 0.07, 'sine', 0.055);
-        this.tone(1860, 1600, 0.05, 'sine', 0.03, 0.01);
+        this.tone(1250, 920, 0.07, 'sine', 0.22);
+        this.tone(1860, 1600, 0.05, 'sine', 0.12, 0.01);
+        this.noise(0.03, 0.08, 4000, 'highpass');
         break;
       case 'powerup':
         [523.25, 659.25, 783.99].forEach((frequency, index) => {
-          this.tone(frequency, frequency * 1.02, 0.11, 'sine', 0.08, index * 0.055);
+          this.tone(frequency, frequency * 1.02, 0.11, 'sine', 0.22, index * 0.055);
         });
         break;
       case 'extraLife':
         [659.25, 880, 1174.66].forEach((frequency, index) => {
-          this.tone(frequency, frequency, 0.16, 'triangle', 0.08, index * 0.085);
+          this.tone(frequency, frequency, 0.16, 'triangle', 0.24, index * 0.085);
         });
         break;
       case 'ballLost':
-        this.tone(360, 65, 0.48, 'sawtooth', 0.1);
-        this.noise(0.3, 0.05, 500);
+        this.tone(360, 65, 0.48, 'sawtooth', 0.3);
+        this.noise(0.3, 0.14, 500);
         break;
       case 'laser':
-        this.tone(1450, 480, 0.07, 'square', 0.03);
+        this.tone(1450, 480, 0.07, 'square', 0.12);
         break;
       case 'sticky':
-        this.tone(300, 720, 0.12, 'sine', 0.06);
+        this.tone(300, 720, 0.12, 'sine', 0.2);
         break;
       case 'levelComplete':
         [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((frequency, index) => {
-          this.tone(frequency, frequency, 0.2, 'triangle', 0.075, index * 0.1);
+          this.tone(frequency, frequency, 0.2, 'triangle', 0.22, index * 0.1);
         });
-        this.noise(0.18, 0.03, 3200);
+        this.noise(0.18, 0.08, 3200);
         break;
       case 'gameOver':
         [220, 174.61, 130.81, 98].forEach((frequency, index) => {
-          this.tone(frequency, frequency * 0.98, 0.32, 'sawtooth', 0.065, index * 0.14);
+          this.tone(frequency, frequency * 0.98, 0.32, 'sawtooth', 0.2, index * 0.14);
         });
         break;
       case 'transition':
-        this.tone(180, 440, 0.13, 'sine', 0.035);
+        this.tone(180, 440, 0.13, 'sine', 0.12);
         break;
       case 'ui':
-        this.tone(620, 760, 0.045, 'sine', 0.035);
+        this.tone(620, 760, 0.045, 'sine', 0.12);
         break;
       default:
         break;
@@ -391,7 +443,10 @@ export class AudioManager {
       start + duration,
     );
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, volume), start + 0.008);
+    // Fast 3 ms attack (was 8 ms): impacts need an immediate transient,
+    // otherwise most of a 50–90 ms hit sits far below its peak and the
+    // sound feels weak and dull even when the peak looks right.
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, volume), start + 0.003);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
     oscillator.connect(gain);
     gain.connect(this.sfxGain);
@@ -399,7 +454,7 @@ export class AudioManager {
     oscillator.stop(start + duration + 0.03);
   }
 
-  noise(duration, volume, filterFrequency) {
+  noise(duration, volume, filterFrequency, filterType = 'bandpass') {
     if (!this.ctx || !this.sfxGain) return;
     if (!this.noiseBuffer) {
       const length = Math.floor(this.ctx.sampleRate * 1);
@@ -413,7 +468,7 @@ export class AudioManager {
     const gain = this.ctx.createGain();
     const start = this.ctx.currentTime;
     source.buffer = this.noiseBuffer;
-    filter.type = 'bandpass';
+    filter.type = filterType;
     filter.frequency.value = filterFrequency;
     filter.Q.value = 0.8;
     gain.gain.setValueAtTime(Math.max(0.0001, volume), start);

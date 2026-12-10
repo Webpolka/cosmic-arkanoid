@@ -1,18 +1,10 @@
-export const CDN_TRACKS = Object.freeze([
-  'https://cdn.jsdelivr.net/gh/Webpolka/cosmic-game-assets@v1.0.1/music/track-01.mp3',
-  'https://cdn.jsdelivr.net/gh/Webpolka/cosmic-game-assets@v1.0.1/music/track-02.mp3',
-  'https://cdn.jsdelivr.net/gh/Webpolka/cosmic-game-assets@v1.0.1/music/track-03.mp3',
-  'https://cdn.jsdelivr.net/gh/Webpolka/cosmic-game-assets@v1.0.1/music/track-04.mp3',
-  'https://cdn.jsdelivr.net/gh/Webpolka/cosmic-game-assets@v1.0.1/music/track-05.mp3',
-  'https://cdn.jsdelivr.net/gh/Webpolka/cosmic-game-assets@v1.0.1/music/track-06.mp3',
-  'https://cdn.jsdelivr.net/gh/Webpolka/cosmic-game-assets@v1.0.1/music/track-07.mp3',
-  'https://cdn.jsdelivr.net/gh/Webpolka/cosmic-game-assets@v1.0.1/music/track-08.mp3',
-  'https://cdn.jsdelivr.net/gh/Webpolka/cosmic-game-assets@v1.0.1/music/track-09.mp3',
-  'https://cdn.jsdelivr.net/gh/Webpolka/cosmic-game-assets@v1.0.1/music/track-10.mp3',
-  'https://cdn.jsdelivr.net/gh/Webpolka/cosmic-game-assets@v1.0.1/music/track-11.mp3',
-  'https://cdn.jsdelivr.net/gh/Webpolka/cosmic-game-assets@v1.0.1/music/track-12.mp3',
-  'https://cdn.jsdelivr.net/gh/Webpolka/cosmic-game-assets@v1.0.1/music/track-13.mp3',
-  'https://cdn.jsdelivr.net/gh/Webpolka/cosmic-game-assets@v1.0.1/music/track-14.mp3',
-  'https://cdn.jsdelivr.net/gh/Webpolka/cosmic-game-assets@v1.0.1/music/track-15.mp3',
-  'https://cdn.jsdelivr.net/gh/Webpolka/cosmic-game-assets@v1.0.1/music/track-16.mp3',
-]);
+/**
+ * The soundtrack playlist lives in the shared cosmic-game-assets repository.
+ * It is loaded at runtime from the published v2.0.0 jsDelivr module instead
+ * of being duplicated locally; only the module URL is referenced here.
+ * Verified against the published tag: all listed MP3 files except the
+ * track-08 entry (which points at an unpublished v2.0.3) respond with
+ * audio/mpeg; AudioManager skips unavailable tracks.
+ */
+export const CDN_TRACKS_URL =
+  'https://cdn.jsdelivr.net/gh/Webpolka/cosmic-game-assets@v2.0.0/exports/cdn-tracks.js';

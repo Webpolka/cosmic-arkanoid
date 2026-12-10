@@ -8,6 +8,7 @@ import {
 import {
   SettingsStore,
   SETTINGS_KEY,
+  createDefaultSettings,
   sanitizeSettings,
 } from '../../src/storage/SettingsStore.js';
 import { TOTAL_LEVELS } from '../../src/config/levels.js';
@@ -187,5 +188,33 @@ describe('settings storage', () => {
     const settings = new SettingsStore(storage);
     expect(settings.get('musicVolume')).toBeGreaterThan(0);
     expect(createDefaultProgress().levels[1].stars).toBe(0);
+  });
+
+  it('uses Music 25% and SFX 50% (English) only when no settings are stored', () => {
+    const defaults = createDefaultSettings();
+    expect(defaults.musicVolume).toBe(0.25);
+    expect(defaults.sfxVolume).toBe(0.5);
+    expect(defaults.language).toBe('en');
+
+    const storage = createMemoryStorage();
+    const fresh = new SettingsStore(storage);
+    expect(fresh.get('musicVolume')).toBe(0.25);
+    expect(fresh.get('sfxVolume')).toBe(0.5);
+    expect(fresh.get('language')).toBe('en');
+  });
+
+  it('keeps user-changed volumes across reloads instead of forcing defaults', () => {
+    const storage = createMemoryStorage();
+    const settings = new SettingsStore(storage);
+    settings.update({ musicVolume: 0.4, sfxVolume: 0.7 });
+    const reloaded = new SettingsStore(storage);
+    expect(reloaded.get('musicVolume')).toBe(0.4);
+    expect(reloaded.get('sfxVolume')).toBe(0.7);
+
+    // Clearing the stored settings brings the 25%/50% defaults back.
+    storage.removeItem(SETTINGS_KEY);
+    const cleared = new SettingsStore(storage);
+    expect(cleared.get('musicVolume')).toBe(0.25);
+    expect(cleared.get('sfxVolume')).toBe(0.5);
   });
 });

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -11,6 +11,24 @@
     <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg" />
     <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
     <title>Cosmic Arkanoid</title>
+    <script>
+      // Resolve the language before first paint: ?lang=ru|en wins, then the stored
+      // preference, otherwise English. Invalid values fall back to English.
+      (function () {
+        var lang = 'en';
+        try {
+          var param = new URLSearchParams(window.location.search).get('lang');
+          if (param === 'ru' || param === 'en') {
+            lang = param;
+          } else {
+            var stored = JSON.parse(window.localStorage.getItem('cosmicArkanoid.settings.v1') || '{}');
+            if (stored.language === 'ru' || stored.language === 'en') lang = stored.language;
+          }
+        } catch (e) { /* fall back to English */ }
+        document.documentElement.lang = lang;
+        window.__COSMIC_LANG__ = lang;
+      })();
+    </script>
   </head>
   <body>
     <canvas id="space-bg" class="space-bg" aria-hidden="true"></canvas>
@@ -19,6 +37,20 @@
     <div id="app" class="app">
       <section id="screen-menu" class="screen screen--menu is-active">
         <header class="topbar">
+          <a id="btn-universe" class="universe-link" href="https://webpolka.github.io/cosmic-games/">
+            <svg class="universe-arrow" viewBox="0 0 32 24" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="universe-arrow-grad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#b8fbff" />
+                  <stop offset="0.55" stop-color="#55e8ff" />
+                  <stop offset="1" stop-color="#7c9cff" />
+                </linearGradient>
+              </defs>
+              <path class="universe-arrow-shaft" d="M13 7h17v10H13z" fill="url(#universe-arrow-grad)" />
+              <path class="universe-arrow-head" d="M15 2 L3 12 L15 22 L15 16.5 L8.5 12 L15 7.5 Z" fill="url(#universe-arrow-grad)" stroke="rgba(3,19,29,0.55)" stroke-width="1" stroke-linejoin="round" />
+            </svg>
+            <span data-i18n="common.universe"></span>
+          </a>
           <div class="lang-switch" data-lang-switch role="group" data-i18n-aria="settings.language">
             <button type="button" data-lang="ru">RU</button>
             <button type="button" data-lang="en">EN</button>
@@ -141,7 +173,7 @@
             <div class="slider-row">
               <label for="settings-music-volume" data-i18n="settings.volume"></label>
               <input id="settings-music-volume" class="range" type="range" min="0" max="100" step="1" />
-              <output id="settings-music-value" for="settings-music-volume">36%</output>
+              <output id="settings-music-value" for="settings-music-volume">25%</output>
             </div>
 
             <div class="divider"></div>
@@ -160,7 +192,7 @@
             <div class="slider-row">
               <label for="settings-sfx-volume" data-i18n="settings.volume"></label>
               <input id="settings-sfx-volume" class="range" type="range" min="0" max="100" step="1" />
-              <output id="settings-sfx-value" for="settings-sfx-volume">60%</output>
+              <output id="settings-sfx-value" for="settings-sfx-volume">50%</output>
             </div>
 
             <div class="setting-row">
@@ -393,12 +425,36 @@
     </div>
 
     <div id="mobile-gate" class="mobile-gate" aria-live="polite">
+      <a id="mobile-universe" class="universe-link universe-link--mobile" href="https://webpolka.github.io/cosmic-games/">
+        <svg class="universe-arrow" viewBox="0 0 32 24" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="mobile-arrow-grad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#b8fbff" />
+              <stop offset="0.55" stop-color="#55e8ff" />
+              <stop offset="1" stop-color="#7c9cff" />
+            </linearGradient>
+          </defs>
+          <path class="universe-arrow-shaft" d="M13 7h17v10H13z" fill="url(#mobile-arrow-grad)" />
+          <path class="universe-arrow-head" d="M15 2 L3 12 L15 22 L15 16.5 L8.5 12 L15 7.5 Z" fill="url(#mobile-arrow-grad)" stroke="rgba(3,19,29,0.55)" stroke-width="1" stroke-linejoin="round" />
+        </svg>
+        <span data-i18n="common.universe"></span>
+      </a>
       <div class="mobile-orbit" aria-hidden="true"></div>
-      <img src="./assets/logo.svg" alt="Cosmic Arkanoid" width="128" height="128" />
-      <span class="eyebrow" data-i18n="mobile.badge"></span>
-      <h1 data-i18n="mobile.title"></h1>
-      <p data-i18n="mobile.text"></p>
-      <small data-i18n="mobile.hint"></small>
+      <div class="mobile-content">
+        <h1 class="mobile-title"><span>Cosmic</span><strong>Arkanoid</strong></h1>
+        <span class="mobile-badge" data-i18n="mobile.badge"></span>
+        <p data-i18n="mobile.text"></p>
+      </div>
+    </div>
+
+    <div id="fullscreen-welcome" class="overlay fullscreen-welcome" hidden>
+      <div class="modal fullscreen-welcome-modal" role="dialog" aria-modal="true" aria-labelledby="fullscreen-welcome-title">
+        <h2 id="fullscreen-welcome-title" data-i18n="fullscreenWelcome.title"></h2>
+        <p data-i18n="fullscreenWelcome.text"></p>
+        <div class="modal-actions">
+          <button id="btn-fullscreen-ok" class="btn btn-primary" type="button" data-i18n="fullscreenWelcome.ok"></button>
+        </div>
+      </div>
     </div>
 
     <div id="toast-layer" class="toast-layer" aria-live="polite"></div>

@@ -10,8 +10,23 @@ function resolvePath(source, key) {
   ), source);
 }
 
+/**
+ * Resolve the initial language before any UI is rendered.
+ * Priority: a valid `?lang=ru|en` URL parameter, then the stored user
+ * preference, then English (the default language).
+ */
+export function resolveInitialLanguage(search = '', storedLanguage) {
+  try {
+    const param = new URLSearchParams(search).get('lang')?.toLowerCase();
+    if (SUPPORTED_LANGUAGES.includes(param)) return param;
+  } catch {
+    // Ignore malformed search strings and fall through to the defaults.
+  }
+  return SUPPORTED_LANGUAGES.includes(storedLanguage) ? storedLanguage : 'en';
+}
+
 export class I18n {
-  constructor(initialLanguage = 'ru') {
+  constructor(initialLanguage = 'en') {
     this.translations = TRANSLATIONS;
     this.language = SUPPORTED_LANGUAGES.includes(initialLanguage) ? initialLanguage : 'en';
     this.listeners = new Set();

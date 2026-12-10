@@ -13,18 +13,73 @@ function watchErrors(page) {
   return errors;
 }
 
+async function dismissFullscreenWelcome(page) {
+  const welcome = page.locator('#fullscreen-welcome');
+  // The welcome overlay is shown by App.init() shortly after load, so an
+  // immediate isVisible() check can race it. Wait briefly for it to appear.
+  const shown = await page
+    .waitForFunction(
+      () => {
+        const el = document.querySelector('#fullscreen-welcome');
+        return Boolean(el && !el.hidden);
+      },
+      null,
+      { timeout: 3000 },
+    )
+    .then(() => true)
+    .catch(() => false);
+  if (shown) {
+    await page.locator('#btn-fullscreen-ok').click();
+    await expect(welcome).toBeHidden();
+  }
+}
+
 async function startFirstLevel(page) {
+  await dismissFullscreenWelcome(page);
   await page.locator('#btn-play').click();
   await expect(page.locator('#screen-game')).toBeVisible();
   await expect(page.locator('#game-canvas')).toBeVisible();
 }
 
 test.describe('menu, language and campaign map', () => {
+  test('fullscreen welcome uses sessionStorage and requests fullscreen on OK', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/');
+    await expect(page.locator('#fullscreen-welcome')).toBeVisible();
+    await expect(page.locator('#fullscreen-welcome-title')).toHaveText('FULLSCREEN MODE');
+
+    await page.locator('#btn-fullscreen-ok').click();
+    await expect(page.locator('#fullscreen-welcome')).toBeHidden();
+    const seen = await page.evaluate(() => sessionStorage.getItem('cosmicArkanoid.fullscreenWelcome.v1'));
+    expect(seen).toBeTruthy();
+
+    await page.reload();
+    await expect(page.locator('#fullscreen-welcome')).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test('honours ?lang=ru on load and the Go to Universe link only in the menu', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/?lang=ru');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+    await expect(page.locator('#btn-play .btn-hero-main')).toHaveText('Начать игру');
+    const universe = page.locator('#btn-universe');
+    await expect(universe).toBeVisible();
+    await expect(universe).toHaveAttribute('href', 'https://webpolka.github.io/cosmic-games/');
+    await expect(universe).toContainText('Во Вселенную');
+    await dismissFullscreenWelcome(page);
+    await page.locator('#btn-play').click();
+    await expect(page.locator('#screen-game')).toBeVisible();
+    await expect(page.locator('#btn-universe')).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
   test('switches languages live and shows locked sectors', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('/');
 
     await expect(page.locator('#btn-play .btn-hero-main')).toHaveText('Start Game');
+    await dismissFullscreenWelcome(page);
     await page.locator('#screen-menu [data-lang-switch] button[data-lang="ru"]').click();
     await expect(page.locator('#btn-play .btn-hero-main')).toHaveText('Начать игру');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
@@ -451,6 +506,7 @@ test.describe('gameplay', () => {
   test('finishes the campaign and shows the completion screen', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('/');
+    await dismissFullscreenWelcome(page);
 
     await page.evaluate(() => {
       const app = window.__COSMIC_ARKANOID__;
@@ -497,5 +553,38 @@ test.describe('gameplay', () => {
     const completed = await page.evaluate(() => window.__COSMIC_ARKANOID__.progress.getStats().campaignCompleted);
     expect(completed).toBe(true);
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe('mobile stub and volume defaults', () => {
+  test('shows the desktop-only stub at 768px without a language switch', async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 900 });
+    await page.goto('/?lang=en');
+    await expect(page.locator('#mobile-gate')).toBeVisible();
+    await expect(page.locator('#app')).toBeHidden();
+    await expect(page.locator('.mobile-badge')).toHaveText('Desktop Only');
+    await expect(page.locator('#mobile-universe')).toBeVisible();
+    await expect(page.locator('#mobile-universe')).toContainText('Go to Universe');
+    await expect(page.locator('#mobile-gate [data-lang-switch]')).toHaveCount(0);
+
+    const gateWidth = await page.evaluate(() => document.querySelector('#mobile-gate').scrollWidth);
+    expect(gateWidth).toBeGreaterThanOrEqual(320);
+  });
+
+  test('defaults to Music 25% / SFX 50% and keeps user volumes after reload', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#fullscreen-welcome')).toBeVisible();
+    await dismissFullscreenWelcome(page);
+    await page.locator('#btn-settings').click();
+    await expect(page.locator('#settings-music-value')).toHaveText('25%');
+    await expect(page.locator('#settings-sfx-value')).toHaveText('50%');
+
+    await page.evaluate(() => {
+      window.__COSMIC_ARKANOID__.settingsStore.update({ musicVolume: 0.4, sfxVolume: 0.7 });
+    });
+    await page.reload();
+    await page.locator('#btn-settings').click();
+    await expect(page.locator('#settings-music-value')).toHaveText('40%');
+    await expect(page.locator('#settings-sfx-value')).toHaveText('70%');
   });
 });

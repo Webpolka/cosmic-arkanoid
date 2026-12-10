@@ -3,7 +3,9 @@ import { BRICK_GRID, BRICK_TYPES, POWERUP_TYPES } from '../../src/config/gameCon
 import { LEVELS, TOTAL_LEVELS } from '../../src/config/levels.js';
 import en from '../../src/i18n/locales/en.json';
 import ru from '../../src/i18n/locales/ru.json';
-import { CDN_TRACKS } from '../../src/audio/tracks.js';
+import { CDN_TRACKS_URL } from '../../src/audio/tracks.js';
+import fs from 'node:fs';
+import path from 'node:path';
 
 describe('campaign levels', () => {
   it('contains exactly twenty levels with unique layouts', () => {
@@ -78,10 +80,12 @@ describe('content configuration', () => {
     }
   });
 
-  it('provides the complete CDN playlist', () => {
-    expect(CDN_TRACKS).toHaveLength(16);
-    CDN_TRACKS.forEach((track, index) => {
-      expect(track).toContain(`track-${String(index + 1).padStart(2, '0')}.mp3`);
-    });
+  it('references the centralized CDN playlist module instead of a local copy', () => {
+    expect(CDN_TRACKS_URL).toBe(
+      'https://cdn.jsdelivr.net/gh/Webpolka/cosmic-game-assets@v2.0.0/exports/cdn-tracks.js',
+    );
+    const manager = fs.readFileSync(path.resolve('src/audio/AudioManager.js'), 'utf8');
+    expect(manager).toContain('CDN_TRACKS_URL');
+    expect(manager).not.toContain('track-01.mp3');
   });
 });

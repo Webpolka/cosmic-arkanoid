@@ -1,5 +1,5 @@
 import { LEVELS, TOTAL_LEVELS } from '../config/levels.js';
-import { I18n, SUPPORTED_LANGUAGES } from '../i18n/I18n.js';
+import { I18n, SUPPORTED_LANGUAGES, resolveInitialLanguage } from '../i18n/I18n.js';
 import { SettingsStore } from '../storage/SettingsStore.js';
 import { ProgressStore } from '../storage/ProgressStore.js';
 import { AudioManager } from '../audio/AudioManager.js';
@@ -15,11 +15,22 @@ import { ToastManager } from '../ui/Toast.js';
 import { createStar } from '../ui/Stars.js';
 import { $ } from '../ui/dom.js';
 
+const FULLSCREEN_WELCOME_KEY = 'cosmicArkanoid.fullscreenWelcome.v1';
+
 export class App {
   constructor() {
     this.settingsStore = new SettingsStore();
     this.progress = new ProgressStore();
-    this.i18n = new I18n(this.settingsStore.get('language'));
+    // Language is resolved before any UI renders: ?lang=ru|en wins over the
+    // stored preference, English is the fallback for missing/invalid values.
+    const initialLanguage = resolveInitialLanguage(
+      typeof window !== 'undefined' ? window.location.search : '',
+      this.settingsStore.get('language'),
+    );
+    if (initialLanguage !== this.settingsStore.get('language')) {
+      this.settingsStore.set('language', initialLanguage);
+    }
+    this.i18n = new I18n(initialLanguage);
     this.audio = new AudioManager(this.settingsStore.getAll());
 
     this.background = new SpaceBackground($('#space-bg'));
@@ -90,6 +101,7 @@ export class App {
     this.background.start();
     this.registerAudioGesture();
     this.updateLanguageSwitches();
+    this.showFullscreenWelcomeIfNeeded();
 
     if (import.meta.env.DEV) {
       window.__COSMIC_ARKANOID__ = this;
@@ -133,10 +145,51 @@ export class App {
     this.updateLanguageSwitches();
   }
 
+  showFullscreenWelcomeIfNeeded() {
+    const overlay = $('#fullscreen-welcome');
+    if (!overlay) return;
+    let seen = false;
+    try {
+      seen = Boolean(window.sessionStorage.getItem(FULLSCREEN_WELCOME_KEY));
+    } catch {
+      seen = false;
+    }
+    if (seen || this.screenManager.current !== 'menu') return;
+
+    overlay.hidden = false;
+    overlay.classList.add('is-visible');
+    const okButton = $('#btn-fullscreen-ok', overlay);
+    okButton?.focus({ preventScroll: true });
+    okButton?.addEventListener('click', () => {
+      // Mark as seen first so a rejected/unsupported request can never loop.
+      try {
+        window.sessionStorage.setItem(FULLSCREEN_WELCOME_KEY, '1');
+      } catch {
+        // Storage may be unavailable; the game must continue regardless.
+      }
+      overlay.hidden = true;
+      overlay.classList.remove('is-visible');
+      try {
+        const request = document.documentElement.requestFullscreen?.();
+        request?.catch?.(() => {});
+      } catch {
+        // Fullscreen is optional: never block the game if it is unavailable.
+      }
+    }, { once: true });
+  }
+
   setLanguage(language) {
     if (!SUPPORTED_LANGUAGES.includes(language)) return;
     if (!this.i18n.setLanguage(language)) return;
     this.settingsStore.set('language', language);
+    // Keep ?lang= in sync without reloading the page.
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('lang', language);
+      window.history.replaceState(null, '', url);
+    } catch {
+      // History manipulation is a convenience only.
+    }
     this.i18n.apply();
     this.levelSelect.updateTexts();
     this.levelSelect.render(this.progress);

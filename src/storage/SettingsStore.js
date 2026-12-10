@@ -8,19 +8,16 @@ function clamp01(value, fallback) {
   return Math.max(0, Math.min(1, number));
 }
 
-function detectLanguage() {
-  if (typeof navigator === 'undefined') return 'en';
-  const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
-  return languages.some((language) => String(language).toLowerCase().startsWith('ru')) ? 'ru' : 'en';
-}
-
 export function createDefaultSettings() {
   return {
     musicOn: true,
+    // 25% on a first/clean run; persisted user values always win on reload.
     musicVolume: AUDIO.musicVolume,
     sfxOn: true,
+    // 50% on a first/clean run; persisted user values always win on reload.
     sfxVolume: AUDIO.sfxVolume,
-    language: detectLanguage(),
+    // English is the default language when no URL/stored preference exists.
+    language: 'en',
   };
 }
 

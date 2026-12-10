@@ -88,8 +88,10 @@ export const SCORING = Object.freeze({
 });
 
 export const AUDIO = Object.freeze({
-  musicVolume: 0.36,
-  sfxVolume: 0.6,
+  // Defaults for a first run only; user-changed volumes are persisted by
+  // SettingsStore and restored on later loads.
+  musicVolume: 0.25,
+  sfxVolume: 0.5,
   fadeSeconds: 1.6,
 });
 
